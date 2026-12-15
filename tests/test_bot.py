@@ -68,6 +68,24 @@ class TestDTCGRuleBot(unittest.TestCase):
                 ask_payload = json.loads(r.read().decode("utf-8"))
                 self.assertEqual(ask_payload["mode"], "rule_exact")
                 self.assertEqual(ask_payload["items"][0]["id"], "1-3.1")
+
+            # Test POST /api/ask with a 1x1 PNG image + text query
+            tiny_png_b64 = (
+                "data:image/png;base64,"
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+            )
+            req_body = json.dumps({"query": "冰装", "image": tiny_png_b64}).encode("utf-8")
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/ask",
+                data=req_body,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req) as r:
+                post_payload = json.loads(r.read().decode("utf-8"))
+                self.assertEqual(post_payload["mode"], "keyword")
+                self.assertEqual(post_payload["image_info"]["width"], 1)
+                self.assertEqual(post_payload["image_info"]["height"], 1)
         finally:
             server.shutdown()
             server.server_close()
